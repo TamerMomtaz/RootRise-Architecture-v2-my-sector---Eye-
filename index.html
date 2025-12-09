@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RootRise Flow — My Sector + &Eye Lens</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bronze: #B8904A;
+            --bronze-light: #C4965F;
+            --teal: #0A4744;
+            --teal-light: #54B2B2;
+            --teal-dark: #001414;
+            --accent: #3AACBC;
+            --sector-color: #5D9CEC;
+            --lens-color: #F5A623;
+            --text: #ffffff;
+            --text-dim: #a0c8c8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Space Grotesk', sans-serif; background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%); color: var(--text); min-height: 100vh; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+        
+        header { text-align: center; margin-bottom: 50px; }
+        .badge { display: inline-block; background: rgba(184,144,74,0.2); border: 1px solid var(--bronze); padding: 6px 16px; border-radius: 20px; font-size: 11px; color: var(--bronze); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
+        h1 { font-size: 36px; margin-bottom: 12px; }
+        .subtitle { color: var(--text-dim); font-size: 16px; max-width: 600px; margin: 0 auto; }
+        
+        /* Legend */
+        .legend { display: flex; justify-content: center; gap: 30px; margin: 30px 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .legend-dot { width: 16px; height: 16px; border-radius: 4px; }
+        .legend-dot.sector { background: var(--sector-color); }
+        .legend-dot.lens { background: var(--lens-color); }
+        .legend-dot.combined { background: linear-gradient(135deg, var(--sector-color) 50%, var(--lens-color) 50%); }
+        
+        /* Interactive Demo */
+        .demo-section { margin: 40px 0; }
+        .demo-title { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 16px; text-align: center; }
+        
+        .selector-row { display: flex; gap: 30px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; }
+        .selector-box { background: rgba(0,0,0,0.3); border-radius: 16px; padding: 24px; flex: 1; max-width: 350px; min-width: 280px; }
+        .selector-box.sector { border: 2px solid var(--sector-color); }
+        .selector-box.lens { border: 2px solid var(--lens-color); }
+        .selector-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .selector-icon { font-size: 24px; }
+        .selector-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .selector-label.sector { color: var(--sector-color); }
+        .selector-label.lens { color: var(--lens-color); }
+        .selector-title { font-size: 18px; font-weight: 600; }
+        
+        .options { display: flex; flex-direction: column; gap: 8px; }
+        .option { padding: 12px 16px; background: rgba(0,0,0,0.2); border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .option:hover { background: rgba(255,255,255,0.1); }
+        .option.selected { background: rgba(255,255,255,0.15); }
+        .selector-box.sector .option.selected { border-left: 3px solid var(--sector-color); }
+        .selector-box.lens .option.selected { border-left: 3px solid var(--lens-color); }
+        .option-icon { font-size: 18px; }
+        
+        /* Flow Visualization */
+        .flow-container { margin: 50px 0; }
+        
+        .flow-stage { background: rgba(0,0,0,0.2); border-radius: 16px; padding: 30px; margin-bottom: 20px; position: relative; }
+        .flow-stage::after { content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); width: 2px; height: 20px; background: rgba(255,255,255,0.2); }
+        .flow-stage:last-child::after { display: none; }
+        
+        .stage-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .stage-title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .stage-num { width: 32px; height: 32px; background: var(--bronze); color: var(--teal-dark); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+        .stage-tags { display: flex; gap: 8px; }
+        .stage-tag { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .stage-tag.sector { background: rgba(93,156,236,0.2); color: var(--sector-color); border: 1px solid var(--sector-color); }
+        .stage-tag.lens { background: rgba(245,166,35,0.2); color: var(--lens-color); border: 1px solid var(--lens-color); }
+        
+        .stage-content { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 700px) { .stage-content { grid-template-columns: 1fr; } }
+        
+        .content-box { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 20px; }
+        .content-box.sector { border-left: 3px solid var(--sector-color); }
+        .content-box.lens { border-left: 3px solid var(--lens-color); }
+        .content-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .content-box.sector h4 { color: var(--sector-color); }
+        .content-box.lens h4 { color: var(--lens-color); }
+        .content-box p { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+        .content-box .dynamic { color: var(--text); font-weight: 500; }
+        .content-box ul { list-style: none; font-size: 13px; color: var(--text-dim); }
+        .content-box ul li { padding: 6px 0; padding-left: 16px; position: relative; }
+        .content-box ul li::before { content: '→'; position: absolute; left: 0; }
+        .content-box.sector ul li::before { color: var(--sector-color); }
+        .content-box.lens ul li::before { color: var(--lens-color); }
+        
+        /* Agent Weights Visual */
+        .agents-visual { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; margin-top: 16px; }
+        .agent-bar { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px; text-align: center; }
+        .agent-name { font-size: 11px; margin-bottom: 8px; color: var(--text-dim); }
+        .agent-weight { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+        .agent-weight-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .agent-weight-fill.high { background: var(--lens-color); }
+        .agent-weight-fill.medium { background: var(--bronze); }
+        .agent-weight-fill.low { background: var(--text-dim); }
+        .weight-label { font-size: 10px; color: var(--text-dim); margin-top: 6px; }
+        
+        /* Output Preview */
+        .output-preview { background: rgba(0,0,0,0.3); border-radius: 16px; padding: 30px; margin-top: 30px; border: 2px solid var(--bronze); }
+        .output-header { text-align: center; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .output-title { font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+        .output-context { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .context-pill { padding: 8px 16px; border-radius: 20px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .context-pill.sector { background: rgba(93,156,236,0.2); border: 1px solid var(--sector-color); color: var(--sector-color); }
+        .context-pill.lens { background: rgba(245,166,35,0.2); border: 1px solid var(--lens-color); color: var(--lens-color); }
+        
+        .output-score { text-align: center; margin: 30px 0; }
+        .score-label { font-size: 14px; color: var(--lens-color); margin-bottom: 8px; }
+        .score-value { font-size: 48px; font-weight: 700; }
+        .score-bar { height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; max-width: 300px; margin: 12px auto; overflow: hidden; }
+        .score-fill { height: 100%; background: linear-gradient(90deg, var(--lens-color) 0%, var(--bronze) 100%); border-radius: 6px; transition: width 0.5s ease; }
+        
+        .output-priorities { margin-top: 24px; }
+        .priority-title { font-size: 14px; color: var(--text-dim); margin-bottom: 12px; text-align: center; }
+        .priority-list { display: flex; flex-direction: column; gap: 10px; max-width: 500px; margin: 0 auto; }
+        .priority-item { background: rgba(0,0,0,0.2); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+        .priority-num { width: 24px; height: 24px; background: var(--lens-color); color: var(--teal-dark); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+        .priority-text { flex: 1; font-size: 14px; }
+        .priority-tag { font-size: 10px; padding: 3px 8px; border-radius: 4px; background: rgba(245,166,35,0.2); color: var(--lens-color); }
+        
+        footer { text-align: center; margin-top: 50px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); color: var(--text-dim); font-size: 13px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Interactive Architecture Flow</div>
+            <h1>My Sector + &Eye (The Lens)</h1>
+            <p class="subtitle">See how both layers flow through the RootRise system to create a truly personalized diagnostic.</p>
+        </header>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot sector"></div>
+                <span>My Sector (Industry Context)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot lens"></div>
+                <span>&Eye Lens (Your Objective)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot combined"></div>
+                <span>Combined Impact</span>
+            </div>
+        </div>
+        
+        <!-- Interactive Selectors -->
+        <div class="demo-section">
+            <div class="demo-title">Try Different Combinations</div>
+            <div class="selector-row">
+                <div class="selector-box sector">
+                    <div class="selector-header">
+                        <span class="selector-icon">📍</span>
+                        <div>
+                            <div class="selector-label sector">My Sector</div>
+                            <div class="selector-title">What industry?</div>
+                        </div>
+                    </div>
+                    <div class="options" id="sectorOptions">
+                        <div class="option selected" data-sector="food" onclick="selectSector(this)">
+                            <span class="option-icon">🥫</span> Food Processing
+                        </div>
+                        <div class="option" data-sector="pharma" onclick="selectSector(this)">
+                            <span class="option-icon">💊</span> Pharmaceuticals
+                        </div>
+                        <div class="option" data-sector="textile" onclick="selectSector(this)">
+                            <span class="option-icon">🧵</span> Textiles
+                        </div>
+                        <div class="option" data-sector="auto" onclick="selectSector(this)">
+                            <span class="option-icon">🚗</span> Automotive Parts
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="selector-box lens">
+                    <div class="selector-header">
+                        <span class="selector-icon">🎯</span>
+                        <div>
+                            <div class="selector-label lens">&Eye Lens</div>
+                            <div class="selector-title">What's your goal?</div>
+                        </div>
+                    </div>
+                    <div class="options" id="lensOptions">
+                        <div class="option selected" data-lens="export" onclick="selectLens(this)">
+                            <span class="option-icon">🌍</span> Export Readiness
+                        </div>
+                        <div class="option" data-lens="investment" onclick="selectLens(this)">
+                            <span class="option-icon">💰</span> Investment Attraction
+                        </div>
+                        <div class="option" data-lens="succession" onclick="selectLens(this)">
+                            <span class="option-icon">👤</span> Owner Succession
+                        </div>
+                        <div class="option" data-lens="profit" onclick="selectLens(this)">
+                            <span class="option-icon">📈</span> Profitability
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Flow Visualization -->
+        <div class="flow-container">
+            
+            <!-- Stage 1: Configuration -->
+            <div class="flow-stage">
+                <div class="stage-header">
+                    <div class="stage-title">
+                        <span class="stage-num">1</span>
+                        Configuration
+                    </div>
+                    <div class="stage-tags">
+                        <span class="stage-tag sector">Sector</span>
+                        <span class="stage-tag lens">Lens</span>
+                    </div>
+                </div>
+                <div class="stage-content">
+                    <div class="content-box sector">
+                        <h4>📍 My Sector Loads</h4>
+                        <p>Industry: <span class="dynamic" id="flow-sector">Food Processing</span></p>
+                        <ul id="sector-standards">
+                            <li>HACCP, ISO 22000, FSSC 22000</li>
+                            <li>Halal, Kosher certifications</li>
+                            <li>NFSA, SFDA, FDA regulators</li>
+                        </ul>
+                    </div>
+                    <div class="content-box lens">
+                        <h4>🎯 &Eye Lens Activates</h4>
+                        <p>Objective: <span class="dynamic" id="flow-lens">Export Readiness</span></p>
+                        <ul id="lens-focus">
+                            <li>Priority: International certifications</li>
+                            <li>Focus: Logistics & compliance</li>
+                            <li>Goal: Ready for global markets</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stage 2: Questionnaire -->
+            <div class="flow-stage">
+                <div class="stage-header">
+                    <div class="stage-title">
+                        <span class="stage-num">2</span>
+                        Smart Questionnaire
+                    </div>
+                    <div class="stage-tags">
+                        <span class="stage-tag sector">Sector Questions</span>
+                        <span class="stage-tag lens">Lens Deep-Dive</span>
+                    </div>
+                </div>
+                <div class="stage-content">
+                    <div class="content-box sector">
+                        <h4>📍 Sector-Specific Questions</h4>
+                        <p id="sector-questions">Questions about food safety practices, cold chain management, traceability systems, and hygiene protocols.</p>
+                    </div>
+                    <div class="content-box lens">
+                        <h4>🎯 Lens-Focused Deep Dive</h4>
+                        <p id="lens-questions">Extra 10-15 questions about target export markets, current certifications, logistics partnerships, and international compliance gaps.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stage 3: Analysis -->
+            <div class="flow-stage">
+                <div class="stage-header">
+                    <div class="stage-title">
+                        <span class="stage-num">3</span>
+                        Agent Analysis (The Pantheon)
+                    </div>
+                    <div class="stage-tags">
+                        <span class="stage-tag lens">Lens Weights Agents</span>
+                    </div>
+                </div>
+                <div class="stage-content" style="grid-template-columns: 1fr;">
+                    <div class="content-box lens">
+                        <h4>🎯 Agent Weighting by &Eye Lens</h4>
+                        <p>The <span class="dynamic" id="lens-name-agents">Export Readiness</span> lens prioritizes certain agents:</p>
+                        <div class="agents-visual" id="agents-visual">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stage 4: Output -->
+            <div class="flow-stage" style="border: none;">
+                <div class="stage-header">
+                    <div class="stage-title">
+                        <span class="stage-num">4</span>
+                        Lens-Framed Output
+                    </div>
+                    <div class="stage-tags">
+                        <span class="stage-tag sector">Sector Context</span>
+                        <span class="stage-tag lens">Lens Framing</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Output Preview -->
+        <div class="output-preview">
+            <div class="output-header">
+                <div class="output-title">RootRise Diagnostic Report</div>
+                <div class="output-context">
+                    <div class="context-pill sector">
+                        <span>📍</span>
+                        <span id="output-sector">Food Processing</span>
+                    </div>
+                    <div class="context-pill lens">
+                        <span>🎯</span>
+                        <span id="output-lens">Export Readiness</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-score">
+                <div class="score-label" id="score-label">Export Readiness Score</div>
+                <div class="score-value" id="score-value">62<span style="font-size:24px;color:var(--text-dim);">/100</span></div>
+                <div class="score-bar">
+                    <div class="score-fill" id="score-fill" style="width: 62%;"></div>
+                </div>
+            </div>
+            
+            <div class="output-priorities">
+                <div class="priority-title">Top Priorities for <span id="priority-lens">Export Readiness</span></div>
+                <div class="priority-list" id="priority-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            RootRise Architecture v2.0 — My Sector + &Eye Lens Flow Visualization<br>
+            December 2025 • DEVONEERS
+        </footer>
+    </div>
+
+<script>
+const data = {
+    sectors: {
+        food: {
+            name: "Food Processing",
+            standards: ["HACCP, ISO 22000, FSSC 22000", "Halal, Kosher certifications", "NFSA, SFDA, FDA regulators"],
+            questions: "Questions about food safety practices, cold chain management, traceability systems, and hygiene protocols."
+        },
+        pharma: {
+            name: "Pharmaceuticals",
+            standards: ["GMP, WHO PQ, GDP, ICH Q7", "Clinical trial compliance", "EDA, SFDA, EMA, FDA regulators"],
+            questions: "Questions about batch documentation, clean room protocols, stability testing, and quality control systems."
+        },
+        textile: {
+            name: "Textiles",
+            standards: ["OEKO-TEX, GOTS, BSCI", "Labor compliance standards", "EU Textile Strategy, REACH"],
+            questions: "Questions about dye management, labor practices, material sourcing, and sustainability certifications."
+        },
+        auto: {
+            name: "Automotive Parts",
+            standards: ["IATF 16949, VDA 6.3, IMDS", "OEM qualification requirements", "REACH compliance"],
+            questions: "Questions about PPAP readiness, SPC capability, FMEA maturity, and supplier tier management."
+        }
+    },
+    lenses: {
+        export: {
+            name: "Export Readiness",
+            focus: ["Priority: International certifications", "Focus: Logistics & compliance", "Goal: Ready for global markets"],
+            questions: "Extra 10-15 questions about target export markets, current certifications, logistics partnerships, and international compliance gaps.",
+            agents: { ricardo: 95, ohno: 80, graham: 70, marvin: 60, porter: 65, lovelace: 40, mayo: 45 },
+            score: 62,
+            scoreLabel: "Export Readiness Score",
+            priorities: [
+                { text: "Obtain ISO 22000 certification for EU market entry", tag: "Certification" },
+                { text: "Establish cold chain logistics partnership", tag: "Logistics" },
+                { text: "Register with target market food authorities", tag: "Compliance" }
+            ]
+        },
+        investment: {
+            name: "Investment Attraction",
+            focus: ["Priority: Financial structure", "Focus: Governance & valuation", "Goal: Investor-ready"],
+            questions: "Extra 10-15 questions about cap table, governance structure, growth projections, existing investors, and use of funds.",
+            agents: { graham: 95, marvin: 85, mayo: 60, porter: 70, lovelace: 50, ricardo: 40, ohno: 45 },
+            score: 58,
+            scoreLabel: "Investment Readiness Score",
+            priorities: [
+                { text: "Clean up financial statements and projections", tag: "Finance" },
+                { text: "Establish formal board and governance", tag: "Governance" },
+                { text: "Document growth strategy and market opportunity", tag: "Strategy" }
+            ]
+        },
+        succession: {
+            name: "Owner Succession",
+            focus: ["Priority: HR & processes", "Focus: Operational independence", "Goal: Run without founder"],
+            questions: "Extra 10-15 questions about key person dependencies, documented processes, potential successors, and knowledge transfer.",
+            agents: { mayo: 95, marvin: 80, graham: 70, lovelace: 55, ohno: 60, porter: 40, ricardo: 35 },
+            score: 45,
+            scoreLabel: "Succession Readiness Score",
+            priorities: [
+                { text: "Document all critical processes and knowledge", tag: "Knowledge" },
+                { text: "Identify and develop successor candidates", tag: "HR" },
+                { text: "Reduce key person dependencies", tag: "Operations" }
+            ]
+        },
+        profit: {
+            name: "Profitability",
+            focus: ["Priority: Cost optimization", "Focus: Efficiency & pricing", "Goal: Better margins"],
+            questions: "Extra 10-15 questions about cost structure, pricing strategy, operational efficiency, and margin analysis.",
+            agents: { graham: 90, ohno: 85, marvin: 70, porter: 75, lovelace: 50, mayo: 45, ricardo: 40 },
+            score: 54,
+            scoreLabel: "Profitability Potential Score",
+            priorities: [
+                { text: "Identify and eliminate operational waste", tag: "Efficiency" },
+                { text: "Review and optimize pricing strategy", tag: "Pricing" },
+                { text: "Automate manual processes", tag: "Automation" }
+            ]
+        }
+    },
+    agentNames: {
+        ricardo: "Ricardo (Export)",
+        graham: "Graham (Finance)",
+        mayo: "Mayo (HR)",
+        marvin: "Marvin (Diagnostic)",
+        lovelace: "Lovelace (Digital)",
+        ohno: "Ohno (Supply)",
+        porter: "Porter (Market)"
+    }
+};
+
+let currentSector = 'food';
+let currentLens = 'export';
+
+function selectSector(el) {
+    document.querySelectorAll('#sectorOptions .option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    currentSector = el.dataset.sector;
+    updateFlow();
+}
+
+function selectLens(el) {
+    document.querySelectorAll('#lensOptions .option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    currentLens = el.dataset.lens;
+    updateFlow();
+}
+
+function updateFlow() {
+    const sector = data.sectors[currentSector];
+    const lens = data.lenses[currentLens];
+    
+    // Update sector content
+    document.getElementById('flow-sector').textContent = sector.name;
+    document.getElementById('sector-standards').innerHTML = sector.standards.map(s => `<li>${s}</li>`).join('');
+    document.getElementById('sector-questions').textContent = sector.questions;
+    document.getElementById('output-sector').textContent = sector.name;
+    
+    // Update lens content
+    document.getElementById('flow-lens').textContent = lens.name;
+    document.getElementById('lens-focus').innerHTML = lens.focus.map(f => `<li>${f}</li>`).join('');
+    document.getElementById('lens-questions').textContent = lens.questions;
+    document.getElementById('lens-name-agents').textContent = lens.name;
+    document.getElementById('output-lens').textContent = lens.name;
+    
+    // Update agent weights
+    const agentsHtml = Object.entries(lens.agents).map(([id, weight]) => {
+        const level = weight > 75 ? 'high' : weight > 55 ? 'medium' : 'low';
+        return `
+            <div class="agent-bar">
+                <div class="agent-name">${data.agentNames[id]}</div>
+                <div class="agent-weight">
+                    <div class="agent-weight-fill ${level}" style="width: ${weight}%;"></div>
+                </div>
+                <div class="weight-label">${weight > 75 ? 'HIGH' : weight > 55 ? 'MEDIUM' : 'STANDARD'}</div>
+            </div>
+        `;
+    }).join('');
+    document.getElementById('agents-visual').innerHTML = agentsHtml;
+    
+    // Update output
+    document.getElementById('score-label').textContent = lens.scoreLabel;
+    document.getElementById('score-value').innerHTML = `${lens.score}<span style="font-size:24px;color:var(--text-dim);">/100</span>`;
+    document.getElementById('score-fill').style.width = `${lens.score}%`;
+    document.getElementById('priority-lens').textContent = lens.name;
+    
+    const prioritiesHtml = lens.priorities.map((p, i) => `
+        <div class="priority-item">
+            <div class="priority-num">${i + 1}</div>
+            <div class="priority-text">${p.text}</div>
+            <div class="priority-tag">${p.tag}</div>
+        </div>
+    `).join('');
+    document.getElementById('priority-list').innerHTML = prioritiesHtml;
+}
+
+// Initialize
+updateFlow();
+</script>
+</body>
+</html>
